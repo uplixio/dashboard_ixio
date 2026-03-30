@@ -1,1526 +1,602 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>ixi-O O&M – 사업 실적 관리(실적 종합)</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ixi-O — 통화 경험을 다시 설계합니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 
-    /* =========================
-       Color Design Tokens
-       (ixi enterprise 사용자 관리 느낌 + 보라 그라데이션)
-    ========================= */
-    :root {
-      /* Base */
-      --bg-body: #f3f4ff;
-      --text-main: #111827;
-      --text-sub: #4b5563;
-      --text-muted: #6b7280;
-      --text-light: #9ca3af;
+:root {
+  --bg: #fafafa;
+  --bg2: #f3f4f6;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --border2: #d1d5db;
+  --text: #0f0f10;
+  --text2: #374151;
+  --muted: #6b7280;
+  --muted2: #9ca3af;
+  --primary: #6d28d9;
+  --primary-light: #ede9fe;
+  --accent: #dc2626;
+  --accent-light: #fee2e2;
+  --green: #059669;
+  --green-light: #d1fae5;
+  --grad: linear-gradient(135deg, #6d28d9 0%, #db2777 100%);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.1), 0 8px 24px rgba(0,0,0,0.06);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
 
-      /* Brand / Primary (보라 그라데이션) */
-      --brand-grad-from: #8b5cf6;
-      --brand-grad-to:   #ec4899;
-      --brand-main:      #7c3aed;
-      --brand-main-dark: #5b21b6;
-      --brand-main-deep: #4c1d95;
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+  background: rgba(250,250,250,0.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+.nav-badge { width: 30px; height: 30px; border-radius: 8px; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; }
+.nav-right { display: flex; align-items: center; gap: 4px; }
+.nav-link { font-size: 0.85rem; font-weight: 500; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 6px; transition: color 0.15s, background 0.15s; }
+.nav-link:hover { color: var(--text); background: var(--bg2); }
+.nav-cta { font-size: 0.85rem; font-weight: 600; color: #fff; text-decoration: none; padding: 8px 20px; border-radius: 8px; background: var(--text); margin-left: 8px; transition: opacity 0.15s; }
+.nav-cta:hover { opacity: 0.8; }
 
-      /* Surface / Border */
-      --surface:        #ffffff;
-      --surface-soft:   #f5f3ff;
-      --surface-softer: #f9fafb;
-      --border-soft:    #e5e7eb;
-      --border-input:   #e5e0ff;
+/* HERO */
+#hero {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 100px 24px 72px;
+  background: #fff; position: relative; overflow: hidden;
+}
+.hero-orb1 { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(109,40,217,0.09) 0%, transparent 65%); top: -200px; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.hero-orb2 { position: absolute; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(219,39,119,0.06) 0%, transparent 65%); bottom: 0; right: 5%; pointer-events: none; }
+.hero-grid-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black 0%, transparent 80%);
+}
+.hero-inner { position: relative; z-index: 1; max-width: 760px; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--primary-light); color: var(--primary);
+  font-size: 0.78rem; font-weight: 600; padding: 5px 14px; border-radius: 100px;
+  margin-bottom: 28px; opacity: 0; animation: rise 0.7s 0.1s forwards;
+}
+.hero-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.hero-h1 {
+  font-size: clamp(2.8rem, 6vw, 4.6rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1;
+  margin-bottom: 20px; opacity: 0; animation: rise 0.8s 0.25s forwards;
+}
+.hero-h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-sub {
+  font-size: clamp(1rem, 1.6vw, 1.15rem); color: var(--muted); max-width: 500px; margin: 0 auto 36px; line-height: 1.75;
+  opacity: 0; animation: rise 0.8s 0.4s forwards;
+}
+.hero-btns { display: flex; align-items: center; justify-content: center; gap: 12px; opacity: 0; animation: rise 0.8s 0.55s forwards; }
+.btn-dark { display: inline-flex; align-items: center; gap: 8px; background: var(--text); color: #fff; font-size: 0.9rem; font-weight: 600; padding: 13px 28px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 2px 8px rgba(15,15,16,0.22); }
+.btn-dark:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,15,16,0.22); }
+.btn-outline { display: inline-flex; align-items: center; gap: 8px; color: var(--text2); font-size: 0.9rem; font-weight: 500; padding: 12px 20px; border-radius: 10px; background: #fff; border: 1px solid var(--border2); text-decoration: none; transition: background 0.15s; }
+.btn-outline:hover { background: var(--bg2); }
+.hero-logos { margin-top: 56px; opacity: 0; animation: rise 0.8s 0.7s forwards; }
+.hero-logos-label { font-size: 0.72rem; font-weight: 500; color: var(--muted2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 16px; }
+.hero-logos-row { display: flex; align-items: center; justify-content: center; gap: 36px; flex-wrap: wrap; }
+.hero-logo-item { font-size: 0.88rem; font-weight: 700; color: #d1d5db; letter-spacing: -0.01em; }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-      /* Sidebar / Menu */
-      --sidebar-bg:    #f5f3ff;
-      --sidebar-title: #6b7280;
-      --menu-text:     #111827;
-      --submenu-dot:   #d4bfff;
+/* SECTION */
+.sec { padding: 88px 40px; }
+.sec-inner { max-width: 1080px; margin: 0 auto; }
+.sec-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+.sec-label::before { content: ''; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--primary); }
+.sec-h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 12px; }
+.sec-p { font-size: 0.95rem; color: var(--muted); line-height: 1.8; max-width: 520px; }
+.divider { border: none; border-top: 1px solid var(--border); }
 
-      /* Accents */
-      --accent-chip-bg:        #f3f4ff;
-      --accent-chip-bg-strong: #e5e7ff;
-      --accent-chip-text:      #4b5563;
-      --accent-hover:          #f3f4ff;
-      --accent-row-alt:        #faf5ff;
-      --accent-link:           #4c1d95;
+/* FORK */
+#fork { background: var(--bg); padding: 72px 40px; }
+.fork-hd { text-align: center; margin-bottom: 44px; }
+.fork-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1080px; margin: 0 auto; }
+.fork-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 40px; position: relative; overflow: hidden; cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s; box-shadow: var(--shadow-sm);
+}
+.fork-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.fcard-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--radius) var(--radius) 0 0; }
+.fork-card.a .fcard-bar { background: linear-gradient(90deg, #dc2626, #f97316); }
+.fork-card.b .fcard-bar { background: linear-gradient(90deg, #6d28d9, #2563eb); }
+.fpill { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 100px; margin-bottom: 18px; }
+.fork-card.a .fpill { background: var(--accent-light); color: var(--accent); }
+.fork-card.b .fpill { background: var(--primary-light); color: var(--primary); }
+.ftitle { font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 12px; }
+.fbody { font-size: 0.88rem; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
+.flink { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; text-decoration: none; transition: gap 0.15s; }
+.fork-card.a .flink { color: var(--accent); }
+.fork-card.b .flink { color: var(--primary); }
+.flink:hover { gap: 10px; }
+.fbgnum { position: absolute; bottom: -12px; right: 20px; font-size: 7rem; font-weight: 900; letter-spacing: -0.06em; color: rgba(0,0,0,0.025); line-height: 1; pointer-events: none; }
 
-      /* Buttons */
-      --btn-primary-bg:        #7c3aed;
-      --btn-primary-bg-hover:  #5b21b6;
-      --btn-dark-bg:           #111827;
-      --btn-dark-bg-hover:     #1f2937;
-      --btn-danger-border:     #f97373;
-      --btn-danger-text:       #b91c1c;
-      --btn-danger-bg-hover:   #fef2f2;
+/* STORY */
+.story-sec { background: #fff; }
+.story-sec.alt { background: var(--bg); }
+.story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.s-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; margin-bottom: 18px; }
+.story-sec .s-badge { background: var(--accent-light); color: var(--accent); }
+.story-sec.alt .s-badge { background: var(--primary-light); color: var(--primary); }
+.s-h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 14px; }
+.s-lead { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
 
-      --stub-border: #e5e7eb;
-      --row-selected-bg: #ede9fe;
-    }
+/* 사실 카드 */
+.fact-card { border-radius: var(--radius); padding: 26px 30px; margin-bottom: 24px; }
+.story-sec .fact-card { background: #fff7f7; border: 1px solid #fecaca; }
+.story-sec.alt .fact-card { background: #f5f3ff; border: 1px solid #ddd6fe; }
+.fnum { font-size: clamp(2.6rem, 5vw, 3.8rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1; margin-bottom: 6px; }
+.story-sec .fnum { color: var(--accent); }
+.story-sec.alt .fnum { color: var(--primary); }
+.fdesc { font-size: 0.98rem; font-weight: 700; color: var(--text2); line-height: 1.45; }
+.fsub { font-size: 0.83rem; color: var(--muted); margin-top: 6px; line-height: 1.7; }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", system-ui, sans-serif;
-      background: var(--bg-body);
-      color: var(--text-main);
-    }
+/* 여정 */
+.j-title { font-size: 0.72rem; font-weight: 700; color: var(--muted2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+.j-list { border-left: 2px solid var(--border); margin-left: 10px; }
+.jstep { position: relative; padding: 0 0 20px 22px; }
+.jstep:last-child { padding-bottom: 0; }
+.jdot { position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #d1d5db; border: 2px solid #fff; }
+.jstep.warn .jdot { background: #f59e0b; }
+.jstep.danger .jdot { background: var(--accent); }
+.jlabel { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.jstep.warn .jlabel { color: #92400e; }
+.jstep.danger .jlabel { color: var(--accent); }
+.jdesc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
 
-    input[type="checkbox"] {
-      accent-color: var(--brand-main);
-    }
+/* 브릿지 */
+.bquote { border-radius: var(--radius-sm); padding: 14px 18px; font-size: 0.87rem; font-weight: 500; line-height: 1.7; margin-top: 20px; margin-bottom: 24px; }
+.story-sec .bquote { background: #fff0f0; color: #7f1d1d; border-left: 3px solid var(--accent); }
+.story-sec.alt .bquote { background: #f5f3ff; color: #3730a3; border-left: 3px solid var(--primary); }
 
-    /* =========================
-       헤더
-    ========================= */
-    .header {
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 60px;
-      padding: 0 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: linear-gradient(90deg, var(--brand-grad-from), var(--brand-grad-to));
-      color: #ffffff;
-      z-index: 20;
-    }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 80px;
-    }
-    .logo {
-      font-weight: 800;
-      font-size: 20px;
-      letter-spacing: 0.04em;
-    }
-    .top-nav {
-      display: flex;
-      gap: 40px;
-      font-size: 15px;
-    }
-    .top-nav-item {
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      opacity: 0.9;
-      white-space: nowrap;
-    }
-    .top-nav-item:hover {
-      background: rgba(255, 255, 255, 0.18);
-      opacity: 1;
-    }
-    .top-nav-item.active {
-      background: #ffffff;
-      color: #4c1d95;
-      font-weight: 600;
-      opacity: 1;
-    }
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-    }
-    .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--brand-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
-    }
+/* 페르소나 */
+.pbox { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
+.phead { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.pavatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.story-sec .pavatar { background: #fee2e2; }
+.story-sec.alt .pavatar { background: #ede9fe; }
+.pname { font-size: 0.95rem; font-weight: 700; }
+.prole { font-size: 0.76rem; color: var(--muted); margin-top: 1px; }
+.prows { padding: 0 24px; }
+.prow { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: start; }
+.prow:last-child { border-bottom: none; }
+.pk { font-size: 0.72rem; font-weight: 600; color: var(--muted2); padding-top: 1px; }
+.pv { font-size: 0.84rem; color: var(--text2); line-height: 1.65; }
+.ppain { margin: 0 24px 24px; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.86rem; font-weight: 600; line-height: 1.6; font-style: italic; }
+.story-sec .ppain { background: #fff7f7; color: #7f1d1d; }
+.story-sec.alt .ppain { background: #f5f3ff; color: #3730a3; }
 
-    /* =========================
-       레이아웃
-    ========================= */
-    .layout {
-      display: flex;
-      margin-top: 60px;
-      min-height: calc(100vh - 60px);
-    }
+/* 기능 카드 */
+.feat-label { font-size: 0.72rem; font-weight: 700; color: var(--muted2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+.feat-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.feat-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start;
+  transition: box-shadow 0.15s, transform 0.15s; box-shadow: var(--shadow-sm);
+}
+.feat-item:hover { box-shadow: var(--shadow); transform: translateX(4px); }
+.ficon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.story-sec .ficon { background: var(--accent-light); }
+.story-sec.alt .ficon { background: var(--primary-light); }
+.fpain { font-size: 0.72rem; color: var(--muted2); margin-bottom: 3px; }
+.fresult { font-size: 0.88rem; font-weight: 700; color: var(--text); line-height: 1.45; }
+.ftag { display: inline-block; font-size: 0.66rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-top: 5px; }
+.story-sec .ftag { background: var(--accent-light); color: var(--accent); }
+.story-sec.alt .ftag { background: var(--primary-light); color: var(--primary); }
 
-    .sidebar {
-      width: 260px;
-      background: var(--sidebar-bg);
-      border-right: 1px solid var(--border-soft);
-      padding: 24px 16px;
-    }
-    .sidebar-section-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--sidebar-title);
-      margin-bottom: 12px;
-    }
-    .menu-list {
-      list-style: none;
-      padding: 0;
-      margin: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 14px;
-    }
-    .menu-item {
-      border-radius: 10px;
-      color: var(--menu-text);
-    }
-    .menu-main {
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      border-radius: 10px;
-    }
-    .menu-main:hover {
-      background: #ede9fe;
-    }
-    .menu-item.active > .menu-main {
-      background: var(--brand-main);
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .menu-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .menu-icon {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      background: #ede9fe;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: var(--brand-main);
-    }
-    .menu-item.active .menu-icon {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
-    .menu-arrow {
-      font-size: 12px;
-      transition: transform 0.15s ease-out;
-    }
-    .menu-item.open .menu-arrow {
-      transform: rotate(90deg);
-    }
-    .submenu-list {
-      list-style: none;
-      padding: 0;
-      margin: 4px 0 4px 32px;
-      display: none;
-    }
-    .menu-item.open .submenu-list {
-      display: block;
-    }
-    .submenu-item {
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 13px;
-      color: var(--text-sub);
-      cursor: pointer;
-      position: relative;
-    }
-    .submenu-item::before {
-      content: "";
-      position: absolute;
-      left: -10px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3px;
-      height: 3px;
-      border-radius: 999px;
-      background: var(--submenu-dot);
-    }
-    .submenu-item:hover {
-      background: #f5f3ff;
-    }
-    .submenu-item.active {
-      background: #ede9fe;
-      color: var(--brand-main-dark);
-      font-weight: 600;
-    }
-    .submenu-item.active::before {
-      background: var(--brand-main);
-    }
+/* 레퍼런스 */
+.refbox { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
+.refhead { padding: 12px 18px; background: var(--bg2); border-bottom: 1px solid var(--border); font-size: 0.7rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.refrow { padding: 14px 18px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.refrow:last-child { border-bottom: none; }
+.rcountry { font-size: 0.84rem; font-weight: 700; }
+.rdetail { font-size: 0.77rem; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.rbadge { font-size: 0.67rem; font-weight: 700; padding: 3px 9px; border-radius: 100px; white-space: nowrap; background: var(--green-light); color: var(--green); }
+.rbadge.pending { background: #fef3c7; color: #92400e; }
 
-    .main {
-      flex: 1;
-      padding: 24px 32px 32px;
-      overflow: auto;
-    }
-    #page-inner {
-      max-width: 1360px;
-      margin: 0 auto;
-    }
+/* 비즈 메모 */
+.biz-memo { margin-top: 14px; padding: 16px 20px; border-radius: var(--radius-sm); font-size: 0.84rem; line-height: 1.7; }
+.story-sec .biz-memo { background: #f0fdf4; border: 1px solid #bbf7d0; color: #065f46; }
+.story-sec.alt .biz-memo { background: #f5f3ff; border: 1px solid #ddd6fe; color: #3730a3; }
+.biz-memo strong { display: block; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; opacity: 0.7; }
 
-    .breadcrumb {
-      font-size: 14px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-    .breadcrumb span.current {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-    .page-title {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      color: var(--text-main);
-    }
-    .page-subtitle {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-bottom: 16px;
-    }
+/* BIZ */
+#biz { background: var(--bg); }
+.biz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 44px; }
+.biz-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 30px 30px 26px; transition: box-shadow 0.2s, transform 0.2s; box-shadow: var(--shadow-sm);
+}
+.biz-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+.biz-iw { width: 42px; height: 42px; border-radius: 10px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: 16px; }
+.biz-h { font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 7px; }
+.biz-b { font-size: 0.855rem; color: var(--muted); line-height: 1.75; }
+.biz-m { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 3px 10px; border-radius: 100px; margin-top: 10px; }
 
-    /* =========================
-       공통 카드 / 버튼 / 폼
-    ========================= */
-    .board-header-panel,
-    .board-card {
-      background: var(--surface);
-      border-radius: 16px;
-      padding: 16px 20px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border-soft);
-    }
+/* TECH */
+#tech { background: #fff; }
+.tech-top { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-bottom: 48px; }
+.tech-callout { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; font-size: 0.88rem; color: var(--text2); line-height: 1.85; }
+.tech-callout strong { display: block; font-size: 0.92rem; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.tech-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tbadge { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 22px; text-align: center; box-shadow: var(--shadow-sm); }
+.tcheck { width: 38px; height: 38px; border-radius: 50%; background: var(--green-light); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 700; margin: 0 auto 12px; }
+.thead { font-size: 0.88rem; font-weight: 800; margin-bottom: 5px; }
+.tdesc { font-size: 0.76rem; color: var(--muted); line-height: 1.65; }
+.tech-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; padding: 13px 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.77rem; color: var(--muted); font-weight: 500; }
+.tdot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted2); }
 
-    .board-header-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .board-header-title {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .board-header-title h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .board-header-title span {
-      font-size: 12px;
-      color: var(--text-sub);
-    }
+/* CTA */
+#cta { background: var(--text); color: #fff; padding: 88px 40px; }
+.cta-wrap { max-width: 520px; margin: 0 auto; text-align: center; }
+.ctag { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.75); font-size: 0.75rem; font-weight: 600; padding: 5px 14px; border-radius: 100px; margin-bottom: 22px; }
+.cta-h2 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.12; margin-bottom: 12px; }
+.cta-h2 em { font-style: normal; background: linear-gradient(135deg, #a78bfa, #f9a8d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.cta-p { font-size: 0.92rem; color: rgba(255,255,255,0.5); line-height: 1.75; margin-bottom: 36px; }
+.cform { display: flex; flex-direction: column; gap: 9px; }
+.crow { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cinput { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-family: inherit; font-size: 0.88rem; padding: 13px 15px; border-radius: 8px; outline: none; width: 100%; transition: border-color 0.15s, background 0.15s; }
+.cinput::placeholder { color: rgba(255,255,255,0.28); }
+.cinput:focus { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); }
+.cbtn { background: #fff; color: var(--text); font-family: inherit; font-size: 0.92rem; font-weight: 700; padding: 14px 24px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s, transform 0.15s; }
+.cbtn:hover { opacity: 0.9; transform: translateY(-1px); }
+.cmicro { margin-top: 13px; font-size: 0.76rem; color: rgba(255,255,255,0.3); line-height: 1.6; }
 
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 24px;
-      align-items: flex-end;
-      margin-top: 12px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-    .field label {
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .field small {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .field-inline {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-sub);
-      flex-wrap: wrap;
-    }
+/* FOOTER */
+footer { background: var(--text); border-top: 1px solid rgba(255,255,255,0.07); padding: 22px 40px; display: flex; align-items: center; justify-content: space-between; }
+.flogo { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 600; color: rgba(255,255,255,0.4); }
+.fcopy { font-size: 0.73rem; color: rgba(255,255,255,0.22); }
 
-    .field input,
-    .field select {
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-input);
-      background: #fafafc;
-      font-size: 13px;
-      outline: none;
-      color: var(--text-main);
-      min-width: 150px;
-    }
-    .field input[type="month"] {
-      min-width: 130px;
-    }
-    .field select:focus,
-    .field input:focus {
-      border-color: var(--brand-main);
-      box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.18);
-      background: #ffffff;
-    }
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.reveal.visible { opacity: 1; transform: none; }
 
-    .btn-primary {
-      padding: 9px 18px;
-      border-radius: 999px;
-      border: none;
-      background: var(--btn-primary-bg);
-      color: #ffffff;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
-      white-space: nowrap;
-    }
-    .btn-primary:hover {
-      background: var(--btn-primary-bg-hover);
-    }
-    .btn-ghost {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-soft);
-      background: #ffffff;
-      color: var(--text-sub);
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-ghost:hover {
-      background: var(--surface-soft);
-    }
-
-    .chip-toggle {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-soft);
-      background: #ffffff;
-      font-size: 12px;
-      cursor: pointer;
-      color: var(--text-sub);
-    }
-    .chip-toggle.active {
-      background: var(--brand-main);
-      color: #ffffff;
-      border-color: var(--brand-main);
-      font-weight: 500;
-    }
-
-    .pill-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-chip-bg);
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-    .pill-inline strong {
-      color: var(--text-main);
-    }
-
-    /* =========================
-       그래프 카드 / 요약
-    ========================= */
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .card-title-block {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .card-subtitle {
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .card-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-    }
-    .legend-color-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #c4b5fd;
-    }
-    .legend-color-dot.alt1 { background: #f97373; }
-    .legend-color-dot.alt2 { background: #4ade80; }
-    .legend-color-dot.alt3 { background: #38bdf8; }
-
-    .chart-wrapper {
-      position: relative;
-      width: 100%;
-      height: 260px;
-      margin-top: 4px;
-    }
-
-    .kpi-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      font-size: 12px;
-    }
-    .kpi-pill {
-      flex: 1 1 140px;
-      min-width: 0;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .kpi-label {
-      color: var(--text-muted);
-      font-size: 11px;
-    }
-    .kpi-value {
-      font-weight: 600;
-      font-size: 13px;
-    }
-
-    /* Detail 모드 전용 레이아웃 */
-    .detail-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 2.3fr) minmax(260px, 1fr);
-      gap: 16px;
-      align-items: flex-start;
-    }
-    .detail-panel {
-      border-radius: 14px;
-      border: 1px dashed var(--border-soft);
-      background: var(--surface-softer);
-      padding: 12px 14px;
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-    .detail-panel-title {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-    .detail-panel dl {
-      margin: 0;
-    }
-    .detail-panel dt {
-      font-weight: 600;
-      margin-top: 6px;
-    }
-    .detail-panel dd {
-      margin: 0;
-      margin-top: 2px;
-    }
-
-    .section-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .footnote {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 8px;
-      line-height: 1.6;
-    }
-
-    /* Stub 카드 */
-    .stub-card {
-      background: var(--surface);
-      border-radius: 12px;
-      border: 1px dashed var(--stub-border);
-      padding: 32px 24px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
-      margin-top: 8px;
-    }
-    .stub-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 8px;
-    }
-    .stub-desc {
-      margin: 0;
-      line-height: 1.6;
-    }
-
-    @media (max-width: 960px) {
-      .layout {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--border-soft);
-      }
-      .main {
-        padding: 18px 14px 24px;
-      }
-      #page-inner {
-        max-width: 100%;
-      }
-      .detail-layout {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .board-header-panel,
-      .board-card {
-        padding: 14px 14px 16px;
-      }
-    }
-
-    /* 상단 헤더/사이드바 텍스트 선택 방지 */
-    .top-nav-item,
-    .top-nav-item *,
-    .menu-item,
-    .menu-main,
-    .menu-label,
-    .submenu-item,
-    .submenu-item::before,
-    .menu-icon {
-      cursor: pointer !important;
-      user-select: none;
-    }
-  </style>
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+/* RESPONSIVE */
+@media (max-width: 860px) {
+  nav { padding: 0 20px; }
+  .sec { padding: 60px 20px; }
+  #fork, #cta { padding: 56px 20px; }
+  .fork-grid, .story-grid, .biz-grid, .tech-top, .tech-badges { grid-template-columns: 1fr; }
+  .crow { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
 </head>
 <body>
-  <!-- 헤더 -->
-  <header class="header">
-    <div class="header-left">
-      <div class="logo">ixi-O O&M</div>
-      <nav class="top-nav">
-        <div class="top-nav-item active" data-top-label="상품 운영">상품 운영</div>
-        <div class="top-nav-item" data-top-label="서비스 운영">서비스 운영</div>
-        <div class="top-nav-item" data-top-label="서비스 정산">서비스 정산</div>
-        <div class="top-nav-item" data-top-label="일반">일반</div>
-      </nav>
-    </div>
-    <div class="header-right">
-      <div class="avatar">A</div>
-      <span>관리자</span>
-    </div>
-  </header>
 
-  <div class="layout">
-    <!-- 사이드바 -->
-    <aside class="sidebar">
-      <div class="sidebar-section-title">상품 운영</div>
-      <ul class="menu-list" id="sidebar-menu"></ul>
-    </aside>
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-badge">ix</div>
+    ixi-O
+  </a>
+  <div class="nav-right">
+    <a href="#story-a" class="nav-link">문제 A</a>
+    <a href="#story-b" class="nav-link">문제 B</a>
+    <a href="#biz" class="nav-link">비즈니스</a>
+    <a href="#tech" class="nav-link">기술</a>
+    <a href="#cta" class="nav-cta">PoC 문의 →</a>
+  </div>
+</nav>
 
-    <!-- 메인 -->
-    <main class="main">
-      <div id="page-inner">
-        <div class="breadcrumb" id="breadcrumb">
-          <span>상품 운영</span>
-          <span>›</span>
-          <span>대시보드</span>
-          <span>›</span>
-          <span class="current">사업 실적 관리</span>
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="hero-dot"></span>AI Call Platform for Carriers</div>
+    <h1 class="hero-h1">당신 고객의 통화 경험은<br><em>지금 무너지고 있습니다.</em></h1>
+    <p class="hero-sub">이 문제를 먼저 푸는 통신사가<br>다음 10년의 통화 채널을 가져갑니다.</p>
+    <div class="hero-btns">
+      <a href="#cta" class="btn-dark">PoC 논의 시작하기 →</a>
+      <a href="#fork" class="btn-outline">문제 확인하기</a>
+    </div>
+    <div class="hero-logos">
+      <div class="hero-logos-label">글로벌 파트너 및 레퍼런스</div>
+      <div class="hero-logos-row">
+        <span class="hero-logo-item">Maxis</span>
+        <span class="hero-logo-item">Singtel</span>
+        <span class="hero-logo-item">Elisa</span>
+        <span class="hero-logo-item">Orange</span>
+        <span class="hero-logo-item">LG U+</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORK -->
+<div id="fork">
+  <div class="fork-hd">
+    <div class="sec-label" style="justify-content:center;">두 가지 문제</div>
+    <h2 class="sec-h2">지금 당신 고객에게 일어나고 있는 일</h2>
+  </div>
+  <div class="fork-grid">
+    <div class="fork-card a reveal">
+      <div class="fcard-bar"></div>
+      <div class="fpill">말레이시아 · 동남아 · 중남미 · 캐나다</div>
+      <h3 class="ftitle">고객이 전화 받기를<br>두려워합니다</h3>
+      <p class="fbody">스팸과 보이스피싱이 반복되면서, 고객은 모르는 번호를 더 이상 받지 않습니다. 은행 연락도, 거래처 전화도 함께 사라집니다.</p>
+      <a href="#story-a" class="flink">자세히 보기 →</a>
+      <div class="fbgnum">A</div>
+    </div>
+    <div class="fork-card b reveal">
+      <div class="fcard-bar"></div>
+      <div class="fpill">싱가포르 · 유럽 · 호주 · 핀란드</div>
+      <h3 class="ftitle">받은 통화가 아무것도<br>남지 않습니다</h3>
+      <p class="fbody">회의 중 놓친 전화, 통화 후 사라지는 내용. 비즈니스 고객은 통화를 해도 가치를 가져가지 못하고 있습니다.</p>
+      <a href="#story-b" class="flink">자세히 보기 →</a>
+      <div class="fbgnum">B</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- STORY A -->
+<section id="story-a" class="sec story-sec">
+  <div class="sec-inner">
+    <div class="story-grid">
+      <div>
+        <div class="s-badge">Story A · 통화가 두렵다</div>
+        <h2 class="s-h2">고객은 오늘도<br>모르는 번호 5통을<br>무시했습니다</h2>
+        <p class="s-lead">스팸인지 중요한 전화인지, 받기 전엔 알 수가 없으니까요. 고객이 전화를 안 받는 건 통신사 신뢰의 문제입니다.</p>
+
+        <div class="fact-card reveal">
+          <div class="fnum">하루 5통</div>
+          <div class="fdesc">모르는 번호, 그냥 무시합니다</div>
+          <div class="fsub">평균 7통 중 5통. 그 안에 은행, 배송, 거래처 전화가 섞여 있습니다.</div>
         </div>
 
-        <div class="page-title" id="page-title">사업 실적 관리 (실적 종합)</div>
-        <div class="page-subtitle">
-          고객사별 가입자·청구·수납 지표를 한 화면에서 비교하고, 단일 고객사 상세까지 제공하는 화면입니다.
+        <div class="reveal" style="margin-bottom:20px;">
+          <div class="j-title">고객의 통화 심리 여정</div>
+          <div class="j-list">
+            <div class="jstep"><div class="jdot"></div><div class="jlabel">모르는 번호 착신</div><div class="jdesc">사기·스팸일 가능성. 받는 것 자체가 두렵다.</div></div>
+            <div class="jstep warn"><div class="jdot"></div><div class="jlabel">그냥 안 받는다</div><div class="jdesc">하루 평균 5통을 무시한다.</div></div>
+            <div class="jstep warn"><div class="jdot"></div><div class="jlabel">중요한 전화도 함께 사라진다</div><div class="jdesc">은행, 배송, 거래처 전화도 같이 놓친다.</div></div>
+            <div class="jstep danger"><div class="jdot"></div><div class="jlabel">돌이킬 수 없는 기회 손실</div><div class="jdesc">대출 기한 만료. 계약 상실.</div></div>
+          </div>
         </div>
 
-        <div id="page-content">
-          <!-- ===========================
-               사업 실적 관리 대시보드
-          ============================ -->
-          <section id="performance-dashboard">
-            <!-- Section 1. 조회 조건 설정 -->
-            <section class="board-header-panel" id="filter-section">
-              <div class="board-header-top">
-                <div class="board-header-title">
-                  <h2>조회 조건 설정</h2>
-                  <span>조회기간(최대 3년)·고객사·청구금액 유형을 선택한 후 ‘조회’ 버튼을 눌러 실적을 확인합니다.</span>
-                  <span style="font-size:11px;color:var(--text-muted);">
-                    ※ Phase 1에서는 단일 고객사(Maxis) 기준으로만 조회됩니다.
-                  </span>
-                </div>
-                <div>
-                  <div class="pill-inline">
-                  </div>
-                </div>
-              </div>
+        <div class="bquote reveal">안심하고 받을 수 있는 네트워크.<br>그게 당신 통신사의 차별점이 됩니다.</div>
 
-              <div class="filter-row">
-                <div class="field">
-                  <label>조회기간</label>
-                  <div class="field-inline">
-                    <input type="month" id="start-month" value="2025-01" />
-                    <span style="font-size:11px;color:var(--text-muted);">~</span>
-                    <input type="month" id="end-month" value="2025-12" />
-                  </div>
-                  <small>최대 36개월(3년) 이내 범위만 선택 가능합니다.</small>
-                </div>
-
-                <div class="field">
-                  <label>조회할 고객사</label>
-                  <select id="customer-select" disabled>
-                    <option value="maxis">Maxis (M사)</option>
-                  </select>
-                  <small>Phase 1: Maxis 1개만 노출 · 추후 다수 고객사 목록 및 검색 제공 예정</small>
-                </div>
-
-                <div class="field">
-                  <label>청구금액 유형</label>
-                  <div class="field-inline">
-                    <label><input type="checkbox" id="bill-type-recurring" checked /> 반복성</label>
-                    <label><input type="checkbox" id="bill-type-onetime" checked /> 일회성</label>
-                  </div>
-                  <small>디폴트: 반복성·일회성 모두 선택된 상태</small>
-                </div>
-
-                <div class="field">
-                  <label style="visibility:hidden;">조회 버튼</label>
-                  <button class="btn-primary" id="btn-run-query">조회</button>
-                </div>
-              </div>
-
-              <div class="footnote">
-                - 지표 보관 기간은 사업지표 기준 영구이며, 지표 산출에 사용된 원천 데이터(가입일·기능별 사용량 등)는 정산 이의 제기 기간을 고려해 N개월 후 파기합니다.<br/>
-                - (AI APIM 기준) 기능 호출 수·토큰 수 등은 내부 원가 관리용 별도 리포트에서 관리합니다.
-              </div>
-            </section>
-
-            <!-- Section 2. 가입자 추이 그래프 -->
-            <section class="board-card" id="subscribers-section">
-              <div class="section-label">Section 2 · Subscribers</div>
-              <div class="card-header-row">
-                <div class="card-title-block">
-                  <div class="card-title">가입자 추이 그래프</div>
-                  <div class="card-subtitle">
-                    선택한 기간 동안 고객사별 월 평균 가입자 추이를 누적 영역 그래프로 제공합니다.
-                  </div>
-                </div>
-                <div class="card-legend">
-                  <div class="legend-item">
-                    <span class="legend-color-dot"></span>
-                    <span>월 평균 가입자수 (Maxis)</span>
-                  </div>
-                  <div class="legend-item">
-                    <span>조회기간:</span>
-                    <strong id="legend-period-sub">2025.01 ~ 2025.12</strong>
-                  </div>
-                  <div class="legend-item">
-                    <span>필터:</span>
-                    <strong>Maxis 1개사</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div class="chart-wrapper">
-                <canvas id="subscribersChart"></canvas>
-              </div>
-
-              <div class="kpi-row" id="sub-kpi-row">
-                <div class="kpi-pill">
-                  <div class="kpi-label">기간 평균 가입자수</div>
-                  <div class="kpi-value" id="kpi-sub-avg">12,450 명</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">최대 가입자수(월)</div>
-                  <div class="kpi-value" id="kpi-sub-max">13,200 명</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">최소 가입자수(월)</div>
-                  <div class="kpi-value" id="kpi-sub-min">11,800 명</div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Section 3. 청구금액 추이 그래프 (복수 고객사 Overview) -->
-            <section class="board-card" id="billing-multi-section">
-              <div class="section-label">Section 3 · Billing – Overview</div>
-              <div class="card-header-row">
-                <div class="card-title-block">
-                  <div class="card-title">청구금액 추이 그래프 (복수 고객사 관점)</div>
-                  <div class="card-subtitle">
-                    각 고객사별 총 청구금액(반복성 + 일회성)을 누적 영역 그래프로 표현합니다.
-                  </div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
-                  <div class="card-legend">
-                    <div class="legend-item">
-                      <span class="legend-color-dot"></span>
-                      <span>총 청구금액 (Maxis)</span>
-                    </div>
-                    <div class="legend-item">
-                      <span>조회기간:</span>
-                      <strong id="legend-period-bill">2025.01 ~ 2025.12</strong>
-                    </div>
-                    <div class="legend-item">
-                      <span>청구 유형:</span>
-                      <strong id="legend-bill-type">반복성 + 일회성</strong>
-                    </div>
-                  </div>
-                  <div class="field-inline" style="justify-content:flex-end;">
-                    <button class="btn-ghost" id="btn-detail-mode">단일 고객사 상세 보기</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="chart-wrapper">
-                <canvas id="billingMultiChart"></canvas>
-              </div>
-
-              <div class="kpi-row" id="bill-multi-kpi-row">
-                <div class="kpi-pill">
-                  <div class="kpi-label">조회기간 총 청구금액 누계</div>
-                  <div class="kpi-value" id="kpi-bill-total">85.3 억원</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">반복성 청구금액 누계</div>
-                  <div class="kpi-value" id="kpi-bill-rec">74.1 억원</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">일회성 청구금액 누계</div>
-                  <div class="kpi-value" id="kpi-bill-one">11.2 억원</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">총 수납금액 누계 / 수납율</div>
-                  <div class="kpi-value" id="kpi-bill-collect">82.7 억원 (97.0%)</div>
-                </div>
-              </div>
-
-              <div class="footnote">
-                - Phase 1 기준으로는 Maxis 1개사만 존재하므로, 이를 고려한 구성입니다.
-              </div>
-            </section>
-
-            <!-- Section 4. 청구금액 추이 그래프 (단일 고객사 Detail) -->
-            <section class="board-card" id="billing-detail-section" style="display:none;">
-              <div class="section-label">Section 4 · Billing – Detail (Single Customer)</div>
-              <div class="card-header-row">
-                <div class="card-title-block">
-                  <div class="card-title">청구금액 추이 그래프 – 단일 고객사 (Maxis)</div>
-                  <div class="card-subtitle">
-                    청구금액 유형(일회성 / 반복성 / 전체)에 따라 그래프 구성이 달라집니다.
-                  </div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
-                  <div class="field-inline">
-                    <span style="font-size:11px;color:var(--text-muted);">청구금액 유형 보기</span>
-                    <button class="chip-toggle active" data-detail-mode="both">전체(일+반복)</button>
-                    <button class="chip-toggle" data-detail-mode="recurring">반복성</button>
-                    <button class="chip-toggle" data-detail-mode="onetime">일회성</button>
-                  </div>
-                  <div class="field-inline">
-                    <button class="btn-ghost" id="btn-back-overview">Overview로 돌아가기</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="detail-layout">
-                <div>
-                  <div class="chart-wrapper">
-                    <canvas id="billingDetailChart"></canvas>
-                  </div>
-                  <div class="footnote">
-                    - 막대를 클릭하면 해당 월의 청구 상세(일회성 내역 / 할인·과금 요소)를 우측 패널에서 확인할 수 있습니다.<br/>
-                    - ‘일회성’ 모드: 일회성 청구금액·크레딧 잔액을 x축 기준 위/아래로 표현하는 누적 막대 그래프<br/>
-                    - ‘반복성’ 모드: 반복성 청구금액·총 할인금액·총 과금금액(할인 전)을 누적 막대 + 반복성 청구금액 꺾은선으로 동시 표현<br/>
-                    - ‘전체(일+반복)’ 모드: 총 청구·반복성·일회성·총 수납금액/수납율을 그루핑된 누적 막대 그래프로 표현
-                  </div>
-                  <div style="margin-top:8px;">
-                    <button class="btn-ghost" id="btn-export-csv">현재 그래프 지표 CSV 다운로드</button>
-                    <span style="font-size:11px;color:var(--text-muted);margin-left:6px;">
-                      (현재 표시된 그래프의 속성들을 CSV 포맷으로 내보내는 기능)
-                    </span>
-                  </div>
-                </div>
-
-                <aside class="detail-panel">
-                  <div class="detail-panel-title">청구내역 상세 (예시 · 2025-08 · Maxis)</div>
-                  <dl>
-                    <dt>일회성 청구 내역</dt>
-                    <dd>- 구축 고도화 2단계 잔금 청구: 3.2억<br/>- 원천 데이터 누락에 따른 보정 청구: 0.4억</dd>
-
-                    <dt>크레딧 차감 및 잔액</dt>
-                    <dd>- 당월 크레딧 차감액: 0.6억<br/>- 조회기간 말 기준 크레딧 잔액: 1.8억</dd>
-
-                    <dt>반복성 청구 구성(월)</dt>
-                    <dd>- 기본 구독 과금금액(할인 전): 7.5억<br/>
-                        - 총 할인금액(과금할인+청구할인): 0.9억<br/>
-                        - 반복성 청구금액(할인 후): 6.6억</dd>
-
-                    <dt>수납 현황</dt>
-                    <dd>- 당월 수납금액: 9.7억<br/>
-                        - 수납율(월 기준): 98.1%<br/>
-                        - 조회기간 수납율(기간 기준): 97.0%</dd>
-                  </dl>
-                </aside>
-              </div>
-
-              <div class="kpi-row" id="bill-detail-kpi-row" style="margin-top:14px;">
-                <div class="kpi-pill">
-                  <div class="kpi-label">조회기간 총 청구금액 누계</div>
-                  <div class="kpi-value" id="kpi-detail-total">85.3 억원</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">반복성 청구금액 누계</div>
-                  <div class="kpi-value" id="kpi-detail-rec">74.1 억원</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">일회성 청구금액 누계</div>
-                  <div class="kpi-value" id="kpi-detail-one">11.2 억원</div>
-                </div>
-                <div class="kpi-pill">
-                  <div class="kpi-label">총 수납금액 누계 / 수납율</div>
-                  <div class="kpi-value" id="kpi-detail-collect">82.7 억원 (97.0%)</div>
-                </div>
-              </div>
-            </section>
-
-            <!-- 정책 메모 섹션(선택) -->
-            <section class="board-card" id="policy-note-section">
-              <div class="section-label">Policy Note</div>
-              <div class="card-title" style="margin-bottom:6px;">당월 청구금액 예측 로직 요약</div>
-              <div style="font-size:12px;color:var(--text-sub);line-height:1.7;">
-                - 가입자 예측: 조회일 기준 직전 N일 가입자 수의 이동평균(MA)을 사용하여 조회일+1일의 가입자를 추정하고, sliding window 방식으로 당월 말까지 일별 가입자 예측치를 생성합니다.<br/>
-                - 청구금액 예측: 월 평균 가입자 × 단가를 이용해 과금할인 전 청구금액을 산출한 뒤, 해당 월에 유효한 과금할인·청구할인이 존재하는 경우 이를 반영합니다.<br/>
-              </div>
-            </section>
-          </section>
-
-          <!-- Stub: 다른 메뉴용 -->
-          <section id="stub-container" style="display:none;">
-            <div class="stub-card">
-              <div class="stub-title" id="stub-title">화면 준비 중입니다</div>
-              <p class="stub-desc" id="stub-desc">
-                선택하신 메뉴의 상세 GUI는 아직 정의되지 않았습니다.<br />
-                운영 정책 및 요구사항 정리 후, 순차적으로 화면을 구성할 예정입니다.
-              </p>
-            </div>
-          </section>
+        <div class="pbox reveal">
+          <div class="phead">
+            <div class="pavatar">👤</div>
+            <div><div class="pname">Ahmad, 42세</div><div class="prole">쿠알라룸푸르 자영업자</div></div>
+          </div>
+          <div class="prows">
+            <div class="prow"><span class="pk">일상</span><span class="pv">하루 평균 모르는 번호 7통. 그 중 5통은 받지 않는다.</span></div>
+            <div class="prow"><span class="pk">사건</span><span class="pv">받지 않은 번호 중 하나가 은행이었다. 대출 승인 기한을 놓쳤다.</span></div>
+          </div>
+          <div class="ppain">"중요한 전화인지 사기 전화인지,<br>받기 전에는 알 수가 없습니다."</div>
         </div>
       </div>
-    </main>
+
+      <div>
+        <div class="feat-label">ixi-O가 이렇게 해결합니다</div>
+        <div class="feat-list">
+          <div class="feat-item reveal">
+            <div class="ficon">🔍</div>
+            <div><div class="fpain">페인 · 모르는 번호가 두렵다</div><div class="fresult">"이 번호, 2,300명이 신고했습니다."</div><span class="ftag">번호 기반 스팸 탐지</span></div>
+          </div>
+          <div class="feat-item reveal">
+            <div class="ficon">🎙️</div>
+            <div><div class="fpain">페인 · 통화 중 사기인지 모른다</div><div class="fresult">"통화 중 사기 패턴이 감지됩니다."</div><span class="ftag">실시간 보이스피싱 감지</span></div>
+          </div>
+          <div class="feat-item reveal">
+            <div class="ficon">🤖</div>
+            <div><div class="fpain">페인 · 목소리가 가짜일 수 있다</div><div class="fresult">"이 목소리, AI가 만든 목소리입니다."</div><span class="ftag">안티딥보이스</span></div>
+          </div>
+        </div>
+
+        <div class="refbox reveal">
+          <div class="refhead">검증된 레퍼런스</div>
+          <div class="refrow"><div><div class="rcountry">🇫🇮 핀란드 Elisa</div><div class="rdetail">해외발 수신 중 최대 90%가 사기 전화. 누적 2,600만 건 차단. 국가 규제로 전국 확대.</div></div><span class="rbadge">상용화</span></div>
+          <div class="refrow"><div><div class="rcountry">🇨🇦 캐나다</div><div class="rdetail">고령층 대상 스캠 콜 사회 문제화. 정부 규제 압박 → 통신사 의무 도입 검토 중.</div></div><span class="rbadge pending">검토 중</span></div>
+          <div class="refrow"><div><div class="rcountry">🇲🇾 말레이시아</div><div class="rdetail">WhatsApp 기반 금융 사기 급증. Bank Negara 가이드라인 대응 + Maxis 차별화.</div></div><span class="rbadge">PoC 진행</span></div>
+        </div>
+
+        <div class="biz-memo reveal"><strong>통신사 비즈니스 케이스</strong>고객이 전화를 안 받는 건 통신사 신뢰의 문제입니다. 안심하고 받을 수 있는 네트워크 — 그게 당신 통신사의 차별점이 됩니다.</div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <script>
-    /* =========================
-       메뉴 구조 정의
-    ========================= */
-    const MENU_STRUCTURE = {
-      "상품 운영": {
-        "상품 관리": ["상품 기준 정보"],
-        "고객사 관리": ["고객사 정보", "계약 관리"],
-        "대시보드": ["사업 실적 관리", "학습데이터 수집"]
-      },
-      "서비스 운영": {
-        "사용자 관리": ["계정 관리"],
-        "구독 관리": ["구독 현황"],
-        "DevOps": ["AI 모델"],
-        "Support Center": ["공지/SOP/FAQ"]
-      },
-      "서비스 정산": {
-        "청구/수납": ["청구/수납"]
-      },
-      "일반": {
-        "시스템": ["보안, 컴플라이언스", "설정"]
-      }
-    };
+<hr class="divider">
 
-    const DEFAULT_TOP = "상품 운영";
-    const DEFAULT_L2  = "대시보드";
-    const DEFAULT_L3  = "사업 실적 관리";
+<!-- STORY B -->
+<section id="story-b" class="sec story-sec alt">
+  <div class="sec-inner">
+    <div class="story-grid">
+      <div>
+        <div class="s-badge">Story B · 통화가 남지 않는다</div>
+        <h2 class="s-h2">놓친 통화의 85%는<br>다시 걸려오지<br>않습니다</h2>
+        <p class="s-lead">그리고 받은 통화도 24시간 후면 내용 대부분이 사라집니다. 통화는 일어났습니다. 하지만 가치는 남지 않았습니다.</p>
 
-    let currentTop = DEFAULT_TOP;
-    let currentL2  = DEFAULT_L2;
-    let currentL3  = DEFAULT_L3;
+        <div class="fact-card reveal">
+          <div class="fnum">85%</div>
+          <div class="fdesc">놓친 비즈니스 통화, 다시 안 옵니다</div>
+          <div class="fsub">재통화 없는 기회 손실. 받아도 24시간이면 내용은 대부분 잊힙니다.</div>
+        </div>
 
-    let subscribersChart, billingMultiChart, billingDetailChart;
-    let currentDetailMode = "both"; // both | recurring | onetime
+        <div class="reveal" style="margin-bottom:20px;">
+          <div class="j-title">기회가 사라지는 여정</div>
+          <div class="j-list">
+            <div class="jstep"><div class="jdot"></div><div class="jlabel">통화 놓침</div><div class="jdesc">회의 중, 운전 중, 자리 비울 때.</div></div>
+            <div class="jstep warn"><div class="jdot"></div><div class="jlabel">재통화 없음</div><div class="jdesc">85%의 발신자는 다시 전화하지 않는다.</div></div>
+            <div class="jstep warn"><div class="jdot"></div><div class="jlabel">받아도 희미해진다</div><div class="jdesc">통화는 이뤄졌지만 제대로 듣지 못했다.</div></div>
+            <div class="jstep warn"><div class="jdot"></div><div class="jlabel">내용 증발</div><div class="jdesc">24시간 후, 통화 내용의 대부분은 사라진다.</div></div>
+            <div class="jstep danger"><div class="jdot"></div><div class="jlabel">기회 손실</div><div class="jdesc">계약은 다른 사무소로 넘어갔다.</div></div>
+          </div>
+        </div>
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const topNavItems   = document.querySelectorAll(".top-nav-item");
-      const sidebarTitle  = document.querySelector(".sidebar-section-title");
-      const sidebarMenuEl = document.getElementById("sidebar-menu");
-      const breadcrumbEl  = document.getElementById("breadcrumb");
-      const pageTitleEl   = document.getElementById("page-title");
+        <div class="bquote reveal">이 모든 순간은 당신의 네트워크 위에서 일어납니다.<br>그리고 지금 당신의 네트워크는 아무것도 하지 않고 있습니다.</div>
 
-      const perfDashboard = document.getElementById("performance-dashboard");
-      const stubContainer = document.getElementById("stub-container");
+        <div class="pbox reveal">
+          <div class="phead">
+            <div class="pavatar">👤</div>
+            <div><div class="pname">Sarah, 38세</div><div class="prole">싱가포르 법률사무소 대표</div></div>
+          </div>
+          <div class="prows">
+            <div class="prow"><span class="pk">일상</span><span class="pv">하루 업무 통화 12건. 회의 중 3건 놓침. 메모 없이 진행.</span></div>
+            <div class="prow"><span class="pk">사건</span><span class="pv">화요일 오후 놓친 전화 하나. 수요일 아침, 상대는 다른 사무소와 계약을 마쳤다.</span></div>
+          </div>
+          <div class="ppain">"부주의했던 게 아닙니다.<br>그녀의 전화기에 지능이 없었던 겁니다."</div>
+        </div>
+      </div>
 
-      const billingMultiSection  = document.getElementById("billing-multi-section");
-      const billingDetailSection = document.getElementById("billing-detail-section");
-      const btnDetailMode = document.getElementById("btn-detail-mode");
-      const btnBackOverview = document.getElementById("btn-back-overview");
-      const detailModeButtons = document.querySelectorAll(".chip-toggle[data-detail-mode]");
-      const btnExportCsv = document.getElementById("btn-export-csv");
-      const btnRunQuery = document.getElementById("btn-run-query");
+      <div>
+        <div class="feat-label">ixi-O가 이렇게 해결합니다</div>
+        <div class="feat-list">
+          <div class="feat-item reveal">
+            <div class="ficon">📞</div>
+            <div><div class="fpain">페인 · 자리를 비우면 놓친다</div><div class="fresult">"회의 중에도 통화는 이어집니다. ixi-O가 대신 받고 브리핑합니다."</div><span class="ftag">AI 대신받기</span></div>
+          </div>
+          <div class="feat-item reveal">
+            <div class="ficon">📝</div>
+            <div><div class="fpain">페인 · 통화 내용이 사라진다</div><div class="fresult">"12분 통화가 3줄로 남습니다. 자동으로."</div><span class="ftag">AI 통화 요약</span></div>
+          </div>
+          <div class="feat-item reveal">
+            <div class="ficon">🔎</div>
+            <div><div class="fpain">페인 · 과거 통화를 찾을 수 없다</div><div class="fresult">"3주 전 계약 조건, 지금 바로 검색합니다."</div><span class="ftag">AI 대화 검색</span></div>
+          </div>
+        </div>
 
-      const startMonthInput = document.getElementById("start-month");
-      const endMonthInput   = document.getElementById("end-month");
-      const legendPeriodSub = document.getElementById("legend-period-sub");
-      const legendPeriodBill= document.getElementById("legend-period-bill");
-      const legendBillType  = document.getElementById("legend-bill-type");
-      const chkRecurring    = document.getElementById("bill-type-recurring");
-      const chkOnetime      = document.getElementById("bill-type-onetime");
+        <div class="refbox reveal">
+          <div class="refhead">검증된 레퍼런스</div>
+          <div class="refrow"><div><div class="rcountry">🇰🇷 LG U+ (국내)</div><div class="rdetail">통화 요약·AI 대신받기 실사용 중. 글로벌 도입을 위한 검증된 기반.</div></div><span class="rbadge">운영 중</span></div>
+          <div class="refrow"><div><div class="rcountry">🇸🇬 싱가포르</div><div class="rdetail">SOHO·1인 기업 통화 관리 수요 높음. Singtel 비즈니스 요금제 업셀 포인트.</div></div><span class="rbadge pending">파이프라인</span></div>
+          <div class="refrow"><div><div class="rcountry">🇪🇺 유럽 SOHO</div><div class="rdetail">재택·1인 기업 부재 통화 급증. On-device 처리로 GDPR 대응.</div></div><span class="rbadge pending">파이프라인</span></div>
+        </div>
 
-      function setActiveTopNav(label) {
-        topNavItems.forEach((item) => {
-          const topLabel = item.getAttribute("data-top-label");
-          item.classList.toggle("active", topLabel === label);
-        });
-      }
+        <div class="biz-memo reveal"><strong>통신사 비즈니스 케이스</strong>비즈니스 고객은 통화를 생산성 도구로 씁니다. 그 도구를 더 잘 쓰게 해주는 통신사가 더 높은 요금제를 팔 수 있습니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-      function renderSidebar(topLabel, selectedL2, selectedL3) {
-        sidebarTitle.textContent = topLabel;
-        sidebarMenuEl.innerHTML = "";
+<hr class="divider">
 
-        const menus = MENU_STRUCTURE[topLabel] || {};
-        Object.keys(menus).forEach((l2Name) => {
-          const l3List = menus[l2Name];
-          const li = document.createElement("li");
-          li.className = "menu-item";
-          li.dataset.l2 = l2Name;
+<!-- BIZ -->
+<section id="biz" class="sec">
+  <div class="sec-inner">
+    <div class="sec-label">For Carriers</div>
+    <h2 class="sec-h2">통신사에게 무엇이 달라집니까?</h2>
+    <p class="sec-p">통화 경험 개선은 CSR이 아닙니다. 측정 가능한 비즈니스 임팩트입니다.</p>
+    <div class="biz-grid">
+      <div class="biz-card reveal"><div class="biz-iw">📈</div><div class="biz-h">ARPU 개선</div><div class="biz-b">통화 경험이 올라가면 프리미엄 요금제 전환율이 따라옵니다. 더 잘 쓰는 고객은 다운그레이드하지 않습니다.</div><div class="biz-m">↑ 요금제 업셀</div></div>
+      <div class="biz-card reveal"><div class="biz-iw">🔒</div><div class="biz-h">이탈 방지</div><div class="biz-b">스팸·보이스피싱 민원은 해지 트리거입니다. 막을 수 있는 통신사는 잔존율이 달라집니다.</div><div class="biz-m">↓ 해지율</div></div>
+      <div class="biz-card reveal"><div class="biz-iw">💼</div><div class="biz-h">신규 B2B 수익</div><div class="biz-b">AI 통화 부가서비스는 새로운 수익선입니다. SOHO·중소기업 고객은 생산성 도구에 기꺼이 지불합니다.</div><div class="biz-m">↑ 신규 수익선</div></div>
+      <div class="biz-card reveal"><div class="biz-iw">🏆</div><div class="biz-h">경쟁 차별화</div><div class="biz-b">통화 채널에 AI를 얹은 통신사는 아직 없습니다. 먼저 움직이는 곳이 시장을 정의합니다.</div><div class="biz-m">First-mover 기회</div></div>
+    </div>
+  </div>
+</section>
 
-          const isActiveL2 = l2Name === selectedL2;
-          if (isActiveL2) li.classList.add("active", "open");
+<hr class="divider">
 
-          const mainDiv = document.createElement("div");
-          mainDiv.className = "menu-main";
+<!-- TECH -->
+<section id="tech" class="sec">
+  <div class="sec-inner">
+    <div class="tech-top">
+      <div>
+        <div class="sec-label">Technology</div>
+        <h2 class="sec-h2">이미 검증된 기술,<br>바로 시작할 수 있습니다.</h2>
+        <p class="sec-p">프로토타입이 아닙니다. LG U+에서 실사용 중인 구조를 그대로 가져옵니다.</p>
+      </div>
+      <div class="tech-callout reveal">
+        <strong>두 가지 다른 문제 — 하나의 플랫폼</strong>
+        두렵거나 (Story A), 남지 않거나 (Story B).<br>통화를 신뢰할 수 있게 만드는 기술은 같습니다.<br><br>
+        <span style="color:var(--primary);font-weight:600;">On-device AI</span>로 음성 데이터를 기기 안에서 처리해, 규제가 강화되는 시장에서도 바로 대응합니다.
+      </div>
+    </div>
+    <div class="tech-badges">
+      <div class="tbadge reveal"><div class="tcheck">✓</div><div class="thead">검증된 AI</div><div class="tdesc">LG U+ 국내 실사용 중. 수백만 건의 통화를 처리한 검증된 구조입니다.</div></div>
+      <div class="tbadge reveal"><div class="tcheck">✓</div><div class="thead">인프라 변경 없음</div><div class="tdesc">기존 통신망 위에 SaaS로 올라갑니다. 별도 구축이나 망 재설계가 필요 없습니다.</div></div>
+      <div class="tbadge reveal"><div class="tcheck">✓</div><div class="thead">수 주 안에 시작</div><div class="tdesc">PoC → 파일럿 → 상용화. Maxis와 이미 진행 중인 선례가 있습니다.</div></div>
+    </div>
+    <div class="tech-footer reveal">
+      <span>온디바이스 AI 처리</span><span class="tdot"></span>
+      <span>음성 데이터 기기 밖 전송 없음</span><span class="tdot"></span>
+      <span>Privacy-by-Design 설계</span><span class="tdot"></span>
+      <span>규제 강화 시장 즉시 대응</span>
+    </div>
+  </div>
+</section>
 
-          const labelDiv = document.createElement("div");
-          labelDiv.className = "menu-label";
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-wrap">
+    <div class="ctag">🤝 파트너 파일럿 모집 중</div>
+    <h2 class="cta-h2">지금 바로<br><em>시작할 수 있습니다.</em></h2>
+    <p class="cta-p">Maxis와 함께 시작한 PoC가 이미 진행 중입니다.<br>다음 파트너 통신사를 찾고 있습니다.</p>
+    <form class="cform" onsubmit="handleSubmit(event)">
+      <div class="crow">
+        <input class="cinput" type="text" placeholder="이름" required>
+        <input class="cinput" type="text" placeholder="회사명" required>
+      </div>
+      <input class="cinput" type="email" placeholder="업무용 이메일" required>
+      <button class="cbtn" type="submit"><span>PoC 논의 시작하기</span><span>→</span></button>
+    </form>
+    <p class="cmicro">약정 없음 · 영업 자료 없음 · 당신의 네트워크에서 무엇이 가능한지, 대화부터 시작합니다.</p>
+  </div>
+</section>
 
-          const iconSpan = document.createElement("span");
-          iconSpan.className = "menu-icon";
-          iconSpan.textContent = "📂";
+<footer>
+  <div class="flogo"><div class="nav-badge" style="width:24px;height:24px;font-size:0.62rem;">ix</div>ixi-O Global · LG U+</div>
+  <div class="fcopy">© 2026 LG U+. All rights reserved.</div>
+</footer>
 
-          const textSpan = document.createElement("span");
-          textSpan.textContent = l2Name;
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-          labelDiv.appendChild(iconSpan);
-          labelDiv.appendChild(textSpan);
-
-          const arrowSpan = document.createElement("span");
-          arrowSpan.className = "menu-arrow";
-          arrowSpan.textContent = "›";
-
-          mainDiv.appendChild(labelDiv);
-          mainDiv.appendChild(arrowSpan);
-
-          const subUl = document.createElement("ul");
-          subUl.className = "submenu-list";
-
-          l3List.forEach((l3Name) => {
-            const subLi = document.createElement("li");
-            subLi.className = "submenu-item";
-            subLi.dataset.l3 = l3Name;
-            subLi.textContent = l3Name;
-
-            if (isActiveL2 && l3Name === selectedL3) {
-              subLi.classList.add("active");
-            }
-
-            subUl.appendChild(subLi);
-          });
-
-          li.appendChild(mainDiv);
-          li.appendChild(subUl);
-          sidebarMenuEl.appendChild(li);
-        });
-      }
-
-      function updateBreadcrumbAndTitle() {
-        breadcrumbEl.innerHTML = "";
-        const span1 = document.createElement("span");
-        span1.textContent = currentTop;
-        const sep1 = document.createElement("span");
-        sep1.textContent = "›";
-        const span2 = document.createElement("span");
-        span2.textContent = currentL2;
-        const sep2 = document.createElement("span");
-        sep2.textContent = "›";
-        const span3 = document.createElement("span");
-        span3.textContent = currentL3;
-        span3.className = "current";
-
-        breadcrumbEl.appendChild(span1);
-        breadcrumbEl.appendChild(sep1);
-        breadcrumbEl.appendChild(span2);
-        breadcrumbEl.appendChild(sep2);
-        breadcrumbEl.appendChild(span3);
-
-        if (currentTop === "상품 운영" && currentL2 === "대시보드" && currentL3 === "사업 실적 관리") {
-          pageTitleEl.textContent = "사업 실적 관리 (실적 종합)";
-        } else {
-          pageTitleEl.textContent = currentL2;
-        }
-      }
-
-      function isPerformancePage() {
-        return (
-          currentTop === "상품 운영" &&
-          currentL2 === "대시보드" &&
-          currentL3 === "사업 실적 관리"
-        );
-      }
-
-      function renderPage() {
-        if (isPerformancePage()) {
-          perfDashboard.style.display = "";
-          stubContainer.style.display = "none";
-        } else {
-          perfDashboard.style.display = "none";
-          stubContainer.style.display = "";
-          const stubTitle = document.getElementById("stub-title");
-          const stubDesc  = document.getElementById("stub-desc");
-          stubTitle.textContent = `${currentTop} - ${currentL2} (${currentL3})`;
-          stubDesc.textContent  = "해당 메뉴는 현재 사업 실적 관리 이외의 기능으로, 상세 GUI는 추후 구성될 예정입니다.";
-        }
-        updateBreadcrumbAndTitle();
-      }
-
-      /* ========== Chart 샘플 데이터 ========== */
-      const labels = ["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12"];
-
-      const subsData = [11800,12150,12300,12450,12500,12600,12750,13200,13100,12950,12800,12700];
-
-      const recurringBill = [5.8,6.1,6.3,6.5,6.6,6.7,6.9,7.1,7.2,7.3,7.4,7.5];
-      const onetimeBill   = [0.4,0.0,0.8,0.0,0.6,0.0,1.1,3.6,0.0,1.2,1.0,2.1];
-      const totalBill     = recurringBill.map((v,i)=>Number((v + onetimeBill[i]).toFixed(1)));
-      const collectedBill = totalBill.map(v => Number((v * 0.97).toFixed(1)));
-      const totalDiscount = recurringBill.map(v => Number((v * 0.12).toFixed(1))); // 예시: 12% 할인
-      const preDiscount   = recurringBill.map((v,i)=> Number((v + totalDiscount[i]).toFixed(1)));
-
-      function sum(arr) {
-        return arr.reduce((a,b)=>a+b,0);
-      }
-
-      /* ========== Chart 초기화 함수 ========== */
-      function initSubscribersChart() {
-        const ctx = document.getElementById("subscribersChart").getContext("2d");
-        if (subscribersChart) subscribersChart.destroy();
-        subscribersChart = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "월 평균 가입자수 (Maxis)",
-                data: subsData,
-                fill: true,
-                borderColor: "#7c3aed",
-                backgroundColor: "rgba(124,58,237,0.18)",
-                tension: 0.3,
-                pointRadius: 3
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: { mode: "index", intersect: false }
-            },
-            scales: {
-              x: {
-                grid: { display: false }
-              },
-              y: {
-                ticks: {
-                  callback: (value) => value.toLocaleString("ko-KR") + "명"
-                }
-              }
-            }
-          }
-        });
-
-        // KPI 업데이트
-        const avg = sum(subsData) / subsData.length;
-        const max = Math.max(...subsData);
-        const min = Math.min(...subsData);
-        document.getElementById("kpi-sub-avg").textContent = Math.round(avg).toLocaleString("ko-KR") + " 명";
-        document.getElementById("kpi-sub-max").textContent = max.toLocaleString("ko-KR") + " 명";
-        document.getElementById("kpi-sub-min").textContent = min.toLocaleString("ko-KR") + " 명";
-      }
-
-      function initBillingMultiChart() {
-        const ctx = document.getElementById("billingMultiChart").getContext("2d");
-        if (billingMultiChart) billingMultiChart.destroy();
-        billingMultiChart = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "총 청구금액 (Maxis)",
-                data: totalBill,
-                fill: true,
-                borderColor: "#ec4899",
-                backgroundColor: "rgba(236,72,153,0.18)",
-                tension: 0.3,
-                pointRadius: 3
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: { mode: "index", intersect: false }
-            },
-            scales: {
-              x: { grid: { display: false } },
-              y: {
-                ticks: {
-                  callback: (value) => value + "억"
-                }
-              }
-            },
-            onClick: () => {
-              // 실제 구현 시: 특정 고객사 클릭 → Detail 모드 전환
-              enterDetailMode();
-            }
-          }
-        });
-
-        const total = sum(totalBill);
-        const rec   = sum(recurringBill);
-        const one   = sum(onetimeBill);
-        const coll  = sum(collectedBill);
-        document.getElementById("kpi-bill-total").textContent = total.toFixed(1) + " 억원";
-        document.getElementById("kpi-bill-rec").textContent   = rec.toFixed(1)   + " 억원";
-        document.getElementById("kpi-bill-one").textContent   = one.toFixed(1)   + " 억원";
-        document.getElementById("kpi-bill-collect").textContent = coll.toFixed(1) + " 억원 (97.0%)";
-      }
-
-      function initBillingDetailChart() {
-        const ctx = document.getElementById("billingDetailChart").getContext("2d");
-        if (billingDetailChart) billingDetailChart.destroy();
-
-        if (currentDetailMode === "onetime") {
-          // (a) 일회성 모드: 일회성 청구 + 크레딧 잔액(음수) 누적 막대
-          const creditBalance = onetimeBill.map((v,i)=> Number((-v * 0.3).toFixed(1))); // 예시: 크레딧 잔액 음수 표현
-          billingDetailChart = new Chart(ctx, {
-            type: "bar",
-            data: {
-              labels,
-              datasets: [
-                {
-                  label: "일회성 청구금액",
-                  data: onetimeBill,
-                  backgroundColor: "#f97373",
-                  stack: "one"
-                },
-                {
-                  label: "크레딧 잔액(음수표현)",
-                  data: creditBalance,
-                  backgroundColor: "#60a5fa",
-                  stack: "one"
-                }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: "top" },
-                tooltip: { mode: "index", intersect: false }
-              },
-              scales: {
-                x: { stacked: true },
-                y: {
-                  stacked: true,
-                  ticks: {
-                    callback: (value)=> value + "억"
-                  }
-                }
-              },
-              onClick: () => {
-                // 클릭 시 우측 패널 내용 업데이트하는 공간
-              }
-            }
-          });
-        } else if (currentDetailMode === "recurring") {
-          // (b) 반복성 모드: 누적 막대(과금 전 / 할인 / 반복성 청구) + 꺾은선(반복성)
-          billingDetailChart = new Chart(ctx, {
-            data: {
-              labels,
-              datasets: [
-                {
-                  type: "bar",
-                  label: "총 과금금액(할인 전)",
-                  data: preDiscount,
-                  backgroundColor: "rgba(37,99,235,0.4)",
-                  stack: "stack1"
-                },
-                {
-                  type: "bar",
-                  label: "총 할인금액",
-                  data: totalDiscount.map(v=>-v),
-                  backgroundColor: "rgba(248,113,113,0.7)",
-                  stack: "stack1"
-                },
-                {
-                  type: "bar",
-                  label: "반복성 청구금액",
-                  data: recurringBill,
-                  backgroundColor: "rgba(34,197,94,0.7)",
-                  stack: "stack1"
-                },
-                {
-                  type: "line",
-                  label: "반복성 청구금액 (Line)",
-                  data: recurringBill,
-                  borderColor: "#22c55e",
-                  backgroundColor: "#22c55e",
-                  tension: 0.3,
-                  yAxisID: "y"
-                }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: "top" }
-              },
-              scales: {
-                x: { stacked: true },
-                y: {
-                  stacked: true,
-                  ticks: {
-                    callback: (value)=> value + "억"
-                  }
-                }
-              }
-            }
-          });
-        } else {
-          // (c) 전체 모드: 총 청구 / 반복성 / 일회성 / 총 수납금액(그룹형 막대)
-          billingDetailChart = new Chart(ctx, {
-            type: "bar",
-            data: {
-              labels,
-              datasets: [
-                {
-                  label: "총 청구금액",
-                  data: totalBill,
-                  backgroundColor: "#a855f7"
-                },
-                {
-                  label: "반복성 청구금액",
-                  data: recurringBill,
-                  backgroundColor: "#22c55e"
-                },
-                {
-                  label: "일회성 청구금액",
-                  data: onetimeBill,
-                  backgroundColor: "#f97373"
-                },
-                {
-                  label: "총 수납금액",
-                  data: collectedBill,
-                  backgroundColor: "#38bdf8"
-                }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: "top" },
-                tooltip: { mode: "index", intersect: false }
-              },
-              scales: {
-                x: {
-                  stacked: false
-                },
-                y: {
-                  stacked: false,
-                  ticks: {
-                    callback: (value)=> value + "억"
-                  }
-                }
-              }
-            }
-          });
-        }
-
-        // Detail KPI는 Overview와 동일 샘플 값 사용
-        const total = sum(totalBill);
-        const rec   = sum(recurringBill);
-        const one   = sum(onetimeBill);
-        const coll  = sum(collectedBill);
-        document.getElementById("kpi-detail-total").textContent   = total.toFixed(1) + " 억원";
-        document.getElementById("kpi-detail-rec").textContent     = rec.toFixed(1)   + " 억원";
-        document.getElementById("kpi-detail-one").textContent     = one.toFixed(1)   + " 억원";
-        document.getElementById("kpi-detail-collect").textContent = coll.toFixed(1) + " 억원 (97.0%)";
-      }
-
-      function enterDetailMode() {
-        billingMultiSection.style.display  = "none";
-        billingDetailSection.style.display = "";
-        currentDetailMode = "both";
-        detailModeButtons.forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.detailMode === "both");
-        });
-        initBillingDetailChart();
-      }
-
-      function backToOverview() {
-        billingMultiSection.style.display  = "";
-        billingDetailSection.style.display = "none";
-      }
-
-      /* ========== 이벤트 바인딩 ========== */
-      setActiveTopNav(DEFAULT_TOP);
-      renderSidebar(DEFAULT_TOP, DEFAULT_L2, DEFAULT_L3);
-      renderPage();
-      initSubscribersChart();
-      initBillingMultiChart();
-
-      // Top Nav
-      topNavItems.forEach(item => {
-        item.addEventListener("click", () => {
-          const label = item.getAttribute("data-top-label");
-          currentTop = label;
-          const l2List = Object.keys(MENU_STRUCTURE[label] || {});
-          currentL2 = l2List[0] || "";
-          const l3List = (MENU_STRUCTURE[label] || {})[currentL2] || [];
-          currentL3 = l3List[0] || "";
-
-          setActiveTopNav(label);
-          renderSidebar(currentTop, currentL2, currentL3);
-          renderPage();
-        });
-      });
-
-      // Sidebar
-      sidebarMenuEl.addEventListener("click", (e) => {
-        const menuMain = e.target.closest(".menu-main");
-        const submenu  = e.target.closest(".submenu-item");
-
-        if (menuMain) {
-          const li = menuMain.parentElement;
-          if (li.classList.contains("open")) {
-            li.classList.remove("open");
-          } else {
-            sidebarMenuEl.querySelectorAll(".menu-item").forEach(mi => {
-              mi.classList.toggle("open", mi === li);
-            });
-          }
-        }
-
-        if (submenu) {
-          const l2 = submenu.closest(".menu-item").dataset.l2;
-          const l3 = submenu.dataset.l3;
-
-          currentL2 = l2;
-          currentL3 = l3;
-
-          sidebarMenuEl.querySelectorAll(".menu-item").forEach(mi => {
-            mi.classList.toggle("active", mi.dataset.l2 === l2);
-          });
-          sidebarMenuEl.querySelectorAll(".submenu-item").forEach(si => {
-            si.classList.toggle("active", si === submenu);
-          });
-
-          renderPage();
-        }
-      });
-
-      // 조회 버튼 → 기간/유형에 맞게 레이블만 업데이트 (샘플)
-      btnRunQuery.addEventListener("click", () => {
-        const s = startMonthInput.value || "2025-01";
-        const e = endMonthInput.value   || "2025-12";
-        const [sy,sm] = s.split("-");
-        const [ey,em] = e.split("-");
-        const periodLabel = `${sy}.${sm} ~ ${ey}.${em}`;
-
-        legendPeriodSub.textContent  = periodLabel;
-        legendPeriodBill.textContent = periodLabel;
-
-        const types = [];
-        if (chkRecurring.checked) types.push("반복성");
-        if (chkOnetime.checked)   types.push("일회성");
-        legendBillType.textContent = types.length === 2 ? "반복성 + 일회성" : (types[0] || "유형 없음");
-
-        // 실제 구현 시 여기서 API를 호출하여 차트 데이터를 재계산·재렌더링
-        initSubscribersChart();
-        initBillingMultiChart();
-        if (billingDetailSection.style.display !== "none") {
-          initBillingDetailChart();
-        }
-      });
-
-      // Detail 모드 전환 버튼
-      btnDetailMode.addEventListener("click", enterDetailMode);
-      btnBackOverview.addEventListener("click", backToOverview);
-
-      // Detail 모드 토글 버튼
-      detailModeButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          const mode = btn.dataset.detailMode;
-          currentDetailMode = mode;
-          detailModeButtons.forEach(b => {
-            b.classList.toggle("active", b === btn);
-          });
-          initBillingDetailChart();
-        });
-      });
-
-      // CSV 다운로드 (샘플)
-      btnExportCsv.addEventListener("click", () => {
-        alert("현재 그래프에 표시된 데이터셋을 CSV로 내보내는 기능은 백엔드/프론트 연동 시 구현합니다. (UI 스켈레톤)");
-      });
+async function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.cbtn');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span>전송 중...</span>';
+  btn.style.opacity = '0.6';
+  try {
+    await fetch('https://formspree.io/f/xvgzpoyy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name: e.target[0].value, company: e.target[1].value, email: e.target[2].value })
     });
-  </script>
+    btn.innerHTML = '<span>✓ 전송 완료 — 곧 연락드리겠습니다</span>';
+    btn.style.opacity = '1';
+    e.target.reset();
+  } catch {
+    btn.innerHTML = '<span>다시 시도해주세요</span>';
+    btn.style.opacity = '1';
+  }
+}
+</script>
 </body>
 </html>
